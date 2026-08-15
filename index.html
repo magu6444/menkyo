@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>東急自動車学校 MT 免許進捗</title>
+    <!-- Web App Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="東急MT">
+    <meta name="theme-color" content="#f4f3ef">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        -webkit-tap-highlight-color: transparent;
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            touch-action: manipulation;
+            background-color: #f4f3ef;
+            color: #1a1a1a;
+        }
+        .labs-card {
+            background-color: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: 24px;
+        }
+
+        /* --- 図形のインタラクティブ・アニメーション --- */
+        .shape-btn {
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+            user-select: none;
+        }
+        .shape-btn:hover {
+            filter: brightness(1.05);
+        }
+
+        /* 1. 黄色：くるっと回転 + スケール */
+        @keyframes anim-spin-scale {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.25); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        .animate-spin-scale {
+            animation: anim-spin-scale 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* 2. 青色：ぷにっと潰れて跳ねる */
+        @keyframes anim-bounce-elastic {
+            0%, 100% { transform: translateY(0) scale(1, 1); }
+            30% { transform: translateY(-16px) scale(0.85, 1.2); }
+            60% { transform: translateY(4px) scale(1.15, 0.85); }
+            80% { transform: translateY(-4px) scale(0.95, 1.05); }
+        }
+        .animate-bounce-elastic {
+            animation: anim-bounce-elastic 0.7s ease-in-out;
+        }
+
+        /* 3. オレンジ：グラグラ揺れる（ウィグル） */
+        @keyframes anim-wiggle {
+            0%, 100% { transform: rotate(12deg) scale(1); }
+            20% { transform: rotate(-18deg) scale(1.15); }
+            40% { transform: rotate(22deg) scale(1.15); }
+            60% { transform: rotate(-12deg) scale(1.1); }
+            80% { transform: rotate(8deg) scale(1.05); }
+        }
+        .animate-wiggle {
+            animation: anim-wiggle 0.6s ease-in-out;
+        }
+
+        /* 4. ピンク：縦横びよーん伸び縮み */
+        @keyframes anim-squish {
+            0%, 100% { transform: rotate(-12deg) scale(1, 1); }
+            25% { transform: rotate(-25deg) scale(1.35, 0.7); }
+            50% { transform: rotate(10deg) scale(0.75, 1.3); }
+            75% { transform: rotate(-5deg) scale(1.1, 0.9); }
+        }
+        .animate-squish {
+            animation: anim-squish 0.65s ease-in-out;
+        }
+
+        /* 5. 緑色：くるりと裏返るフリップ */
+        @keyframes anim-flip {
+            0% { transform: rotateY(0deg) scale(1); }
+            50% { transform: rotateY(180deg) scale(1.2); }
+            100% { transform: rotateY(360deg) scale(1); }
+        }
+        .animate-flip {
+            animation: anim-flip 0.7s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-16">
+
+    <!-- Top Navigation Area -->
+    <nav class="pt-5 px-5 max-w-md mx-auto flex justify-between items-center text-xs font-semibold">
+        <div class="flex items-center gap-1.5 font-bold tracking-tight text-sm">
+            <i class="fa-solid fa-car text-slate-900"></i>
+            <span>東急自動車学校 MT</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="openDateModal()" id="deadlineBadge" class="bg-slate-200/80 hover:bg-slate-300 text-slate-800 px-3.5 py-1.5 rounded-full text-[11px] font-bold transition-all flex items-center gap-1.5">
+                <i class="fa-solid fa-clock text-amber-600"></i> 期限設定
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero / Header Section -->
+    <header class="px-5 pt-4 pb-2 max-w-md mx-auto relative overflow-hidden">
+        
+        <!-- Google Labs Interactive Graphic Shapes -->
+        <div class="flex justify-between items-center my-3 px-1">
+            <!-- 1. Yellow Flower/Star -->
+            <button onclick="animateShape(this, 'animate-spin-scale')" class="shape-btn focus:outline-none p-1">
+                <svg class="w-11 h-11 text-[#f7d853] drop-shadow-xs" viewBox="0 0 100 100" fill="currentColor">
+                    <path d="M50 0 C65 25, 75 25, 100 50 C75 65, 75 75, 50 100 C35 75, 25 75, 0 50 C25 35, 25 25, 50 0 Z" />
+                </svg>
+            </button>
+
+            <!-- 2. Blue Circle -->
+            <button onclick="animateShape(this, 'animate-bounce-elastic')" class="shape-btn focus:outline-none p-1">
+                <div class="w-10 h-10 bg-[#5085f5] rounded-full shadow-xs"></div>
+            </button>
+
+            <!-- 3. Orange Blob -->
+            <button onclick="animateShape(this, 'animate-wiggle')" class="shape-btn focus:outline-none p-1">
+                <div class="w-11 h-9 bg-[#e87a48] rounded-2xl transform rotate-12 shadow-xs"></div>
+            </button>
+
+            <!-- 4. Pink Shape -->
+            <button onclick="animateShape(this, 'animate-squish')" class="shape-btn focus:outline-none p-1">
+                <div class="w-10 h-10 bg-[#e89bf2] rounded-3xl transform -rotate-12 shadow-xs"></div>
+            </button>
+
+            <!-- 5. Green Rounded Square -->
+            <button onclick="animateShape(this, 'animate-flip')" class="shape-btn focus:outline-none p-1">
+                <div class="w-10 h-10 bg-[#69d17d] rounded-2xl shadow-xs"></div>
+            </button>
+        </div>
+
+        <h1 class="text-3xl font-black tracking-tight mt-1 text-slate-900">
+            免許取得進捗
+        </h1>
+        <p class="text-xs font-medium text-slate-500 mt-0.5">東急自動車学校 MTコース 安心パック</p>
+
+        <!-- ① 全体の進捗カード -->
+        <div class="labs-card p-4 mt-4 shadow-sm">
+            <div class="flex justify-between items-end mb-2">
+                <div>
+                    <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Overall Progress</div>
+                    <div class="text-2xl font-black text-slate-900 mt-0.5" id="overallPercentage">0%</div>
+                </div>
+                <div class="text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full" id="taskCounter">
+                    0 / 0 完了
+                </div>
+            </div>
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-100 rounded-full h-3.5 overflow-hidden p-0.5 border border-slate-200/60">
+                <div id="overallProgressBar" class="bg-[#69d17d] h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto px-5 space-y-5 mt-3">
+
+        <!-- ② 次回の技能予約 (持ち予約) -->
+        <section class="labs-card p-4 shadow-sm">
+            <div class="flex justify-between items-center mb-3">
+                <h2 class="font-bold text-xs text-slate-800 flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 bg-[#5085f5] rounded-full inline-block"></span> 次回の技能予約
+                </h2>
+                <button onclick="openReservationModal()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-3 py-1 rounded-full transition-all">
+                    + 予約追加
+                </button>
+            </div>
+
+            <div id="reservationList" class="space-y-2">
+                <!-- JSで動的生成 -->
+            </div>
+        </section>
+
+        <!-- ③ 学科と技能のチェック (メインコンテンツ・タブ切替) -->
+        <section class="labs-card shadow-sm overflow-hidden border border-black/10">
+            <!-- Labs Pill Tab Selector -->
+            <div class="p-1.5 bg-[#e8e5de] flex rounded-t-3xl text-xs font-bold text-slate-600 gap-1">
+                <button onclick="switchTab('phase1')" id="tab-phase1" class="flex-1 py-2.5 text-center rounded-full bg-slate-900 text-white shadow-sm transition-all">
+                    1段階 (所内)
+                </button>
+                <button onclick="switchTab('phase2')" id="tab-phase2" class="flex-1 py-2.5 text-center rounded-full hover:text-slate-900 transition-all">
+                    2段階 (路上)
+                </button>
+                <button onclick="switchTab('final')" id="tab-final" class="flex-1 py-2.5 text-center rounded-full hover:text-slate-900 transition-all">
+                    卒業・試験
+                </button>
+            </div>
+
+            <!-- Tab Content Area -->
+            <div class="p-4 space-y-6">
+                
+                <!-- PHASE 1 (所内・MT) -->
+                <div id="content-phase1" class="space-y-6">
+                    <!-- 学科 1〜10 -->
+                    <div>
+                        <div class="flex justify-between items-center mb-2.5">
+                            <h3 class="font-bold text-xs text-slate-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-book-open text-slate-500"></i> 学科教習 (1〜10)
+                            </h3>
+                            <span id="p1-academic-count" class="text-xs font-extrabold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full">0 / 10</span>
+                        </div>
+                        <div class="grid grid-cols-5 gap-2" id="grid-p1-academic"></div>
+                    </div>
+
+                    <!-- 技能 15コマ (MT) -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <h3 class="font-bold text-xs text-slate-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-car text-slate-500"></i> MT技能教習 (全15時限)
+                            </h3>
+                            <span id="p1-skill-count" class="text-xs font-extrabold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full">0 / 15</span>
+                        </div>
+                        <p class="text-[10px] text-slate-400 mb-2">タップ切替：白(未) → 青(予約済) → 緑(完了)</p>
+                        <div class="grid grid-cols-3 gap-2" id="grid-p1-skill"></div>
+                    </div>
+
+                    <!-- チェックポイント (テスト) -->
+                    <div class="bg-[#f8f7f4] p-3.5 rounded-2xl border border-slate-200/80 space-y-2 text-xs font-bold">
+                        <label class="flex items-center gap-2.5 bg-white p-3 rounded-xl border border-slate-200/80 cursor-pointer active:bg-slate-50">
+                            <input type="checkbox" id="chk-p1-effect" onchange="toggleCheck('p1-effect')" class="w-4 h-4 accent-slate-900 rounded">
+                            <span>仮免前 効果測定（模擬試験）合格</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 bg-white p-3 rounded-xl border border-slate-200/80 cursor-pointer active:bg-slate-50">
+                            <input type="checkbox" id="chk-p1-exam-skill" onchange="toggleCheck('p1-exam-skill')" class="w-4 h-4 accent-slate-900 rounded">
+                            <span>修了検定（技能テスト）合格</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 bg-white p-3 rounded-xl border border-slate-200/80 cursor-pointer active:bg-slate-50">
+                            <input type="checkbox" id="chk-p1-exam-academic" onchange="toggleCheck('p1-exam-academic')" class="w-4 h-4 accent-slate-900 rounded">
+                            <span>仮免学科試験 合格 🪪</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- PHASE 2 (路上) -->
+                <div id="content-phase2" class="hidden space-y-6">
+                    <!-- 学科 11〜26 -->
+                    <div>
+                        <div class="flex justify-between items-center mb-2.5">
+                            <h3 class="font-bold text-xs text-slate-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-book-open text-slate-500"></i> 学科教習 (11〜26)
+                            </h3>
+                            <span id="p2-academic-count" class="text-xs font-extrabold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full">0 / 16</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-2" id="grid-p2-academic"></div>
+                    </div>
+
+                    <!-- 技能 19コマ -->
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-bold text-xs text-slate-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-car text-slate-500"></i> 路上技能教習 (全19時限)
+                            </h3>
+                            <span id="p2-skill-count" class="text-xs font-extrabold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full">0 / 19</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2" id="grid-p2-skill"></div>
+                    </div>
+
+                    <!-- 卒検前テスト -->
+                    <div class="bg-[#f8f7f4] p-3.5 rounded-2xl border border-slate-200/80 text-xs font-bold">
+                        <label class="flex items-center gap-2.5 bg-white p-3 rounded-xl border border-slate-200/80 cursor-pointer active:bg-slate-50">
+                            <input type="checkbox" id="chk-p2-effect" onchange="toggleCheck('p2-effect')" class="w-4 h-4 accent-slate-900 rounded">
+                            <span>卒検前 効果測定（模擬試験）合格</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- FINAL PHASE -->
+                <div id="content-final" class="hidden space-y-3 text-xs font-bold">
+                    <label class="flex items-center gap-3 bg-slate-900 text-white p-4 rounded-2xl cursor-pointer shadow-sm">
+                        <input type="checkbox" id="chk-final-grad" onchange="toggleCheck('final-grad')" class="w-5 h-5 accent-[#69d17d] rounded">
+                        <span>卒業検定（路上）合格 🎓</span>
+                    </label>
+
+                    <label class="flex items-center gap-3 bg-slate-900 text-white p-4 rounded-2xl cursor-pointer shadow-sm">
+                        <input type="checkbox" id="chk-final-center" onchange="toggleCheck('final-center')" class="w-5 h-5 accent-[#69d17d] rounded">
+                        <span>運転免許センター 本免学科試験 合格 🎉</span>
+                    </label>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ④ 楽勝問題・効果測定 クイックリンク (ご指定通り一番下に配置) -->
+        <section class="labs-card p-4 shadow-sm">
+            <div class="flex justify-between items-center mb-2.5">
+                <h2 class="font-bold text-xs text-slate-800 flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 bg-[#f7d853] rounded-full inline-block"></span> 学科応援・効果測定
+                </h2>
+                <button onclick="openExternalLink('https://www.109n.jp/student.php')" class="text-xs bg-slate-900 text-white font-bold px-3.5 py-1.5 rounded-full transition-all flex items-center gap-1.5 hover:bg-slate-800 shadow-xs active:scale-95">
+                    「楽勝問題」を開く <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                </button>
+            </div>
+            <div class="bg-[#f8f7f4] p-3 rounded-2xl border border-slate-200/80 text-[11px] text-slate-600 space-y-1">
+                <div class="font-bold text-slate-800 flex items-center gap-1">
+                    <i class="fa-solid fa-key text-amber-500"></i> ログイン情報メモ
+                </div>
+                <div>・<strong>ID:</strong> 西暦年(下2桁) ＋ 教習生番号5桁（計7桁）</div>
+                <div>・<strong>PW:</strong> 誕生日4桁（例: 5月1日 → 0501）</div>
+            </div>
+        </section>
+
+        <!-- Footer Links (確実なJavaScriptによる外部リンク移動) -->
+        <footer class="pt-6 border-t border-slate-300/60 text-xs text-slate-500 space-y-3">
+            <div class="flex justify-around items-center text-center px-4">
+                <!-- 左: 東急自動車学校 公式HP -->
+                <button onclick="openExternalLink('https://www.109n.jp')" title="東急自動車学校 HP" class="w-13 h-13 rounded-full border border-slate-300 bg-white flex items-center justify-center text-slate-800 hover:bg-slate-100 transition-all shadow-xs active:scale-95 text-xl cursor-pointer">
+                    <i class="fa-solid fa-globe"></i>
+                </button>
+                
+                <!-- 中央: バス時刻表PDF -->
+                <button onclick="openExternalLink('https://www.109n.jp/images/access/pdf/hashimoto2604.pdf')" title="バス時刻表" class="w-13 h-13 rounded-full border border-slate-300 bg-white flex items-center justify-center text-slate-800 hover:bg-slate-100 transition-all shadow-xs active:scale-95 text-xl cursor-pointer">
+                    <i class="fa-solid fa-bus"></i>
+                </button>
+
+                <!-- 右: ページ最上部に戻る -->
+                <button onclick="scrollToTop()" title="ページ上部へ戻る" class="w-13 h-13 rounded-full border border-slate-300 bg-white flex items-center justify-center text-slate-800 hover:bg-slate-100 transition-all shadow-xs active:scale-95 text-xl cursor-pointer">
+                    <i class="fa-solid fa-chevron-up"></i>
+                </button>
+            </div>
+
+            <div class="text-center text-[11px] text-slate-400 font-medium flex justify-center items-center gap-3 pt-2">
+                <span>東急自動車学校 MT コース 進捗ナビ</span>
+                <span>•</span>
+                <button onclick="openHelpModal()" class="underline hover:text-slate-600">スマホ画面に追加</button>
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- 日付設定 Modal -->
+    <div id="dateModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 w-full max-w-sm space-y-4 shadow-2xl border border-black/10 text-xs">
+            <h3 class="font-bold text-base text-slate-900">📅 教習開始日の設定</h3>
+            <p class="text-slate-500">最初に学科1や適性検査を受けた日付を設定してください。9ヶ月の期限を自動計算します。</p>
+            <div>
+                <label class="block font-bold text-slate-700 mb-1.5">入校日 / 教習開始日</label>
+                <input type="date" id="startDateInput" class="w-full border border-slate-300 rounded-xl p-3 text-xs outline-none focus:ring-2 focus:ring-slate-900">
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeDateModal()" class="flex-1 py-3 border border-slate-300 rounded-full font-bold text-slate-600">キャンセル</button>
+                <button onclick="saveDates()" class="flex-1 py-3 bg-slate-900 text-white rounded-full font-bold shadow-md">保存する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 予約追加 Modal -->
+    <div id="resModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 w-full max-w-sm space-y-3 shadow-2xl border border-black/10 text-xs">
+            <h3 class="font-bold text-base text-slate-900">🗓 技能予約の追加</h3>
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">乗車日</label>
+                <input type="date" id="resDateInput" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs outline-none">
+            </div>
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">時間・時限</label>
+                <input type="text" id="resTimeInput" placeholder="例: 8時限 (16:00)" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs outline-none">
+            </div>
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">車種・項目</label>
+                <input type="text" id="resNameInput" placeholder="例: M模擬 1" class="w-full border border-slate-300 rounded-xl p-2.5 text-xs outline-none">
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeReservationModal()" class="flex-1 py-3 border border-slate-300 rounded-full font-bold text-slate-600">閉じる</button>
+                <button onclick="addReservation()" class="flex-1 py-3 bg-[#5085f5] text-white rounded-full font-bold shadow-md">追加する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- リンクが開かない時のフォールバック Modal -->
+    <div id="linkModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 w-full max-w-sm space-y-4 shadow-2xl border border-black/10 text-xs">
+            <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-arrow-up-right-from-square text-[#5085f5]"></i> 外部ページを開く
+            </h3>
+            <p class="text-slate-600 leading-relaxed">以下のリンクをタップして開いてください。</p>
+            <div class="bg-[#f8f7f4] p-3 rounded-2xl border border-slate-200/80 break-all font-mono text-[11px] text-blue-600">
+                <a id="modalTargetLink" href="#" target="_blank" rel="noopener noreferrer" class="underline font-bold"></a>
+            </div>
+            <button onclick="closeLinkModal()" class="w-full py-3 bg-slate-900 text-white rounded-full font-bold">閉じる</button>
+        </div>
+    </div>
+
+    <!-- ヘルプ Modal -->
+    <div id="helpModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 w-full max-w-sm space-y-4 shadow-2xl border border-black/10 text-xs">
+            <h3 class="font-bold text-base text-slate-900">📱 スマホ画面にアプリ化</h3>
+            <div class="space-y-3 text-slate-600 leading-relaxed">
+                <div class="bg-[#f8f7f4] p-3 rounded-2xl border border-slate-200">
+                    <p class="font-bold text-slate-800 mb-0.5">iPhone (Safari)</p>
+                    <p>下部の共有アイコン <i class="fa-solid fa-share-from-square"></i> をタップして「<strong>ホーム画面に追加</strong>」</p>
+                </div>
+                <div class="bg-[#f8f7f4] p-3 rounded-2xl border border-slate-200">
+                    <p class="font-bold text-slate-800 mb-0.5">Android (Chrome)</p>
+                    <p>右上メニュー <i class="fa-solid fa-ellipsis-vertical"></i> をタップして「<strong>ホーム画面に追加</strong>」</p>
+                </div>
+            </div>
+            <button onclick="closeHelpModal()" class="w-full py-3 bg-slate-900 text-white rounded-full font-bold">閉じる</button>
+        </div>
+    </div>
+
+    <script>
+        // 外部リンクを開く（iFrame制限・ポップアップ対策付き）
+        function openExternalLink(url) {
+            try {
+                const newWin = window.open(url, '_blank', 'noopener,noreferrer');
+                if (!newWin || newWin.closed || typeof newWin.closed === 'undefined') {
+                    // ブロックされた場合はダイアログフォールバック
+                    showLinkModal(url);
+                }
+            } catch (e) {
+                showLinkModal(url);
+            }
+        }
+
+        function showLinkModal(url) {
+            const modal = document.getElementById('linkModal');
+            const link = document.getElementById('modalTargetLink');
+            link.href = url;
+            link.textContent = url;
+            modal.classList.remove('hidden');
+        }
+        function closeLinkModal() {
+            document.getElementById('linkModal').classList.add('hidden');
+        }
+
+        // ページ最上部に戻るスムーズスクロール
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 図形をタップしたときのアニメーション発火関数
+        function animateShape(element, animClass) {
+            const child = element.firstElementChild || element;
+            child.classList.remove(animClass);
+            void child.offsetWidth; // リフロー発生でアニメーションリセット
+            child.classList.add(animClass);
+
+            setTimeout(() => {
+                child.classList.remove(animClass);
+            }, 800);
+        }
+
+        // 東急自動車学校 MT車 技能順序
+        const TOKYU_SKILL_P1 = [
+            { num: 1, name: 'M模擬1' }, { num: 2, name: 'M模擬2' }, { num: 3, name: 'AT1' },
+            { num: 4, name: 'MT所内4' }, { num: 5, name: 'MT所内5' }, { num: 6, name: 'MT所内6' },
+            { num: 7, name: 'MT所内7' }, { num: 8, name: 'MT所内8' }, { num: 9, name: 'MT所内9' },
+            { num: 10, name: 'AT2' }, { num: 11, name: 'MT所内11' }, { num: 12, name: 'MT所内12' },
+            { num: 13, name: 'MT所内13' }, { num: 14, name: 'MT所内14' }, { num: 15, name: 'みきわめ', special: true }
+        ];
+
+        const TOKYU_SKILL_P2 = [
+            { num: 1, name: '1 路上' }, { num: 2, name: '2 路上' }, { num: 3, name: '3 路上' },
+            { num: 4, name: '4 路上' }, { num: 5, name: '5 路上' }, { num: 6, name: '6 路上' },
+            { num: 7, name: '7 路上' }, { num: 8, name: '8 駐停車' }, { num: 9, name: '9 所内' },
+            { num: 10, name: '10 観察シミ' }, { num: 11, name: '11 セット' }, { num: 12, name: '12 複数自主' },
+            { num: 13, name: '13 高速シミ' }, { num: 14, name: '14 百分前半' }, { num: 15, name: '15 百分後半' },
+            { num: 16, name: '16 路上' }, { num: 17, name: '17 特別シミ' }, { num: 18, name: '18 所内' },
+            { num: 19, name: 'みきわめ', special: true }
+        ];
+
+        // デフォルトデータ (お写真の予約を事前設定)
+        const DEFAULT_DATA = {
+            startDate: '',
+            checks: {},
+            skillStatus: {
+                'p1-skill-1': 1, // M模擬1: 予約中
+                'p1-skill-2': 1, // M模擬2: 予約中
+                'p1-skill-3': 1  // AT1: 予約中
+            },
+            reservations: [
+                { id: 1, date: '2026-09-08', time: '8時限 (16:00)', name: 'M模擬 1', targetKey: 'p1-skill-1' },
+                { id: 2, date: '2026-09-08', time: '9時限 (17:00)', name: 'M模擬 2', targetKey: 'p1-skill-2' },
+                { id: 3, date: '2026-09-16', time: '9時限 (17:00)', name: 'A T 1', targetKey: 'p1-skill-3' }
+            ]
+        };
+
+        let appState = JSON.parse(localStorage.getItem('tokyu_labs_app')) || DEFAULT_DATA;
+
+        document.addEventListener('DOMContentLoaded', () => { renderApp(); });
+
+        function saveState() {
+            localStorage.setItem('tokyu_labs_app', JSON.stringify(appState));
+            renderApp();
+        }
+
+        function renderApp() {
+            updateDatesUI();
+            renderReservations();
+
+            // 学科
+            renderAcademicGrid('p1-academic', 10, 1);
+            renderAcademicGrid('p2-academic', 16, 11);
+
+            // 技能
+            renderSkillGrid('p1-skill', TOKYU_SKILL_P1);
+            renderSkillGrid('p2-skill', TOKYU_SKILL_P2);
+
+            // チェックボックス復元
+            document.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+                const id = chk.id.replace('chk-', '');
+                chk.checked = !!appState.checks[id];
+            });
+
+            updateProgress();
+        }
+
+        // 学科グリッド
+        function renderAcademicGrid(containerId, total, startNum) {
+            const container = document.getElementById(`grid-${containerId}`);
+            container.innerHTML = '';
+
+            for (let i = 0; i < total; i++) {
+                const num = startNum + i;
+                const key = `${containerId}-${num}`;
+                const isChecked = !!appState.checks[key];
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => {
+                    appState.checks[key] = !appState.checks[key];
+                    saveState();
+                };
+
+                btn.className = `py-3 rounded-2xl font-black text-xs border transition-all active:scale-95 flex items-center justify-center gap-1.5 shadow-2xs ${
+                    isChecked 
+                        ? 'bg-[#69d17d] text-slate-900 border-[#69d17d]' 
+                        : 'bg-white text-slate-800 border-slate-200 hover:border-slate-400'
+                }`;
+                btn.innerHTML = `${num} <i class="fa-solid ${isChecked ? 'fa-check' : 'fa-circle text-slate-200'} text-[10px]"></i>`;
+                container.appendChild(btn);
+            }
+        }
+
+        // 技能グリッド (ステータス: 0=未, 1=予約中, 2=完了)
+        function renderSkillGrid(containerId, list) {
+            const container = document.getElementById(`grid-${containerId}`);
+            container.innerHTML = '';
+
+            list.forEach(item => {
+                const key = `${containerId}-${item.num}`;
+                const status = appState.skillStatus[key] || 0; 
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => {
+                    appState.skillStatus[key] = (status + 1) % 3;
+                    saveState();
+                };
+
+                let style = "bg-white text-slate-800 border-slate-200";
+                let badge = "";
+
+                if (status === 1) {
+                    style = "bg-[#5085f5] text-white border-[#5085f5] font-bold shadow-sm";
+                    badge = `<span class="text-[9px] bg-white/20 text-white px-1.5 py-0.2 rounded-full mt-0.5">予約中</span>`;
+                } else if (status === 2) {
+                    style = "bg-[#69d17d] text-slate-900 border-[#69d17d] font-black shadow-sm";
+                    badge = `<span class="text-[9px] text-slate-800 mt-0.5"><i class="fa-solid fa-check"></i> 完了</span>`;
+                } else if (item.special) {
+                    style = "bg-[#f7d853] text-slate-900 border-[#f7d853] font-bold";
+                }
+
+                btn.className = `p-2.5 rounded-2xl border text-xs flex flex-col items-center justify-center transition-all active:scale-95 ${style}`;
+                btn.innerHTML = `
+                    <span class="font-bold text-[11px]">${item.name}</span>
+                    ${badge}
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        // 予約リスト描画
+        function renderReservations() {
+            const container = document.getElementById('reservationList');
+            container.innerHTML = '';
+
+            if (appState.reservations.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">現在予約している技能はありません</p>`;
+                return;
+            }
+
+            appState.reservations.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = "flex items-center justify-between p-3 bg-[#f8f7f4] border border-slate-200/80 rounded-2xl text-xs";
+                div.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <span class="font-bold text-slate-900 bg-[#f7d853] px-2.5 py-1 rounded-full text-[10px]">${item.date}</span>
+                        <div>
+                            <div class="font-bold text-slate-900">${item.name}</div>
+                            <div class="text-[10px] text-slate-500">${item.time}</div>
+                        </div>
+                    </div>
+                    <button onclick="completeReservation(${index}, '${item.targetKey}')" class="text-[11px] bg-[#69d17d] text-slate-900 px-3 py-1.5 rounded-full font-bold shadow-2xs active:scale-95">
+                        受講完了
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function completeReservation(index, targetKey) {
+            if (targetKey) {
+                appState.skillStatus[targetKey] = 2; // 完了に更新
+            }
+            appState.reservations.splice(index, 1);
+            saveState();
+        }
+
+        function toggleCheck(key) {
+            appState.checks[key] = !appState.checks[key];
+            saveState();
+        }
+
+        function updateDatesUI() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const badge = document.getElementById('deadlineBadge');
+
+            if (appState.startDate) {
+                const start = new Date(appState.startDate);
+                const limit1 = new Date(start);
+                limit1.setMonth(limit1.getMonth() + 9);
+
+                const diffDays = Math.ceil((limit1 - today) / (1000 * 60 * 60 * 24));
+                badge.innerHTML = `<i class="fa-solid fa-clock text-amber-600"></i> 残り ${diffDays} 日`;
+            } else {
+                badge.innerHTML = `<i class="fa-solid fa-clock text-amber-600"></i> 期限設定`;
+            }
+        }
+
+        function updateProgress() {
+            // 学科
+            let p1Acad = 0; for(let i=1;i<=10;i++) if(appState.checks[`p1-academic-${i}`]) p1Acad++;
+            let p2Acad = 0; for(let i=11;i<=26;i++) if(appState.checks[`p2-academic-${i}`]) p2Acad++;
+
+            // 技能 (status === 2 の数)
+            let p1Skill = 0; for(let i=1;i<=15;i++) if(appState.skillStatus[`p1-skill-${i}`] === 2) p1Skill++;
+            let p2Skill = 0; for(let i=1;i<=19;i++) if(appState.skillStatus[`p2-skill-${i}`] === 2) p2Skill++;
+
+            document.getElementById('p1-academic-count').textContent = `${p1Acad} / 10`;
+            document.getElementById('p1-skill-count').textContent = `${p1Skill} / 15`;
+            document.getElementById('p2-academic-count').textContent = `${p2Acad} / 16`;
+            document.getElementById('p2-skill-count').textContent = `${p2Skill} / 19`;
+
+            // 全体達成率
+            const total = 10 + 15 + 3 + 16 + 19 + 1 + 2;
+            let current = p1Acad + p1Skill + p2Acad + p2Skill;
+            if (appState.checks['p1-effect']) current++;
+            if (appState.checks['p1-exam-skill']) current++;
+            if (appState.checks['p1-exam-academic']) current++;
+            if (appState.checks['p2-effect']) current++;
+            if (appState.checks['final-grad']) current++;
+            if (appState.checks['final-center']) current++;
+
+            const pct = Math.min(100, Math.round((current / total) * 100));
+            document.getElementById('overallPercentage').textContent = `${pct}%`;
+            document.getElementById('overallProgressBar').style.width = `${pct}%`;
+            document.getElementById('taskCounter').textContent = `${current} / ${total} 完了`;
+        }
+
+        function switchTab(tabId) {
+            ['phase1', 'phase2', 'final'].forEach(id => {
+                const content = document.getElementById(`content-${id}`);
+                const tab = document.getElementById(`tab-${id}`);
+                if (id === tabId) {
+                    content.classList.remove('hidden');
+                    tab.className = "flex-1 py-2.5 text-center rounded-full bg-slate-900 text-white shadow-sm transition-all";
+                } else {
+                    content.classList.add('hidden');
+                    tab.className = "flex-1 py-2.5 text-center rounded-full hover:text-slate-900 transition-all";
+                }
+            });
+        }
+
+        function openDateModal() {
+            document.getElementById('startDateInput').value = appState.startDate || '';
+            document.getElementById('dateModal').classList.remove('hidden');
+        }
+        function closeDateModal() { document.getElementById('dateModal').classList.add('hidden'); }
+        function saveDates() {
+            appState.startDate = document.getElementById('startDateInput').value;
+            closeDateModal();
+            saveState();
+        }
+
+        function openReservationModal() { document.getElementById('resModal').classList.remove('hidden'); }
+        function closeReservationModal() { document.getElementById('resModal').classList.add('hidden'); }
+        function addReservation() {
+            const date = document.getElementById('resDateInput').value;
+            const time = document.getElementById('resTimeInput').value;
+            const name = document.getElementById('resNameInput').value;
+            if (!date || !name) return;
+
+            appState.reservations.push({ id: Date.now(), date, time, name });
+            closeReservationModal();
+            saveState();
+        }
+
+        function openHelpModal() { document.getElementById('helpModal').classList.remove('hidden'); }
+        function closeHelpModal() { document.getElementById('helpModal').classList.add('hidden'); }
+    </script>
+</body>
+</html>
